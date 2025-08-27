@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Lair of the Whispering Dragon</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --dark-bg: #0a0a0a;
+            --medium-bg: #1a1a1a;
+            --light-text: #e2e8f0;
+            --accent: #ffd700;
+            --dragon-eye: #ff4500;
+            --torchlight: rgba(255, 220, 100, 0.25);
+            --torchlight-bright: rgba(255, 220, 100, 0.4);
+        }
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            overflow-x: hidden;
+            cursor: none;
+            height: 100%;
+        }
+        
+        /* Custom cursor */
+        .custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s;
+        }
+        
+        .cursor-follower {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all 0.2s ease;
+            opacity: 0.5;
+        }
+        
+        /* Hero section with torchlight effect */
+        .hero-section {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .torchlight-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            transition: background 0.1s ease-out;
+        }
+        
+        /* General Styles for cave elements */
+        .cave-element {
+            position: absolute;
+            opacity: 0.1;
+            transition: opacity 1s ease-in-out;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        /* Specific element positions and styles */
+        .cave-element.treasure {
+            top: 70%;
+            left: 20%;
+            font-size: 5rem;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            animation: shimmer 3s infinite alternate;
+        }
+        
+        .cave-element.runes {
+            top: 25%;
+            right: 15%;
+            font-family: 'Caveat', cursive;
+            font-size: 3rem;
+            transform: rotate(-10deg);
+        }
+
+        .cave-element.dragon-container {
+            bottom: 10%;
+            right: 5%;
+            transform: scale(0.8);
+        }
+
+        .cave-element.dragon {
+            position: relative;
+        }
+        
+        .cave-element.dragon-eyes {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: var(--dragon-eye);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--dragon-eye), 0 0 40px var(--dragon-eye);
+            transform-origin: center center;
+            opacity: 1;
+        }
+        
+        .cave-element.left-eye {
+            top: 50px;
+            left: 50px;
+        }
+
+        .cave-element.right-eye {
+            top: 50px;
+            left: 90px;
+        }
+        
+        /* Animations */
+        @keyframes shimmer {
+            0% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            100% { text-shadow: 0 0 25px rgba(255, 215, 0, 1), 0 0 40px rgba(255, 215, 0, 0.8); }
+        }
+
+        @keyframes blink {
+            0% { transform: scaleY(1); }
+            50% { transform: scaleY(0.1); }
+            100% { transform: scaleY(1); }
+        }
+
+        .blinking-eye {
+            animation: blink 0.5s ease-in-out;
+        }
+        
+        /* Scroll animations for new sections */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        
+        .slide-in-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        
+        .slide-in-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Bat flying animation */
+        .fly-animation {
+            position: absolute;
+            top: -100px;
+            left: -100px;
+            opacity: 0;
+            transition: none;
+            z-index: 15;
+        }
+        
+        .fly-animation.fly-in {
+            animation: flyPath 10s ease-in-out forwards;
+        }
+
+        @keyframes flyPath {
+            0% { transform: translate(50vw, 150vh) rotate(0deg); opacity: 0; }
+            20% { transform: translate(10vw, 80vh) rotate(15deg); opacity: 1; }
+            40% { transform: translate(80vw, 50vh) rotate(-10deg); }
+            60% { transform: translate(40vw, 30vh) rotate(20deg); }
+            80% { transform: translate(70vw, 5vh) rotate(-15deg); }
+            100% { transform: translate(120vw, -20vh) rotate(0deg); opacity: 0; }
+        }
+
+        /* Spider animation */
+        .spider-animation {
+            position: absolute;
+            top: -20px;
+            right: 20%;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            z-index: 15;
+        }
+
+        .spider-animation.visible {
+            animation: dropAndWiggle 5s ease-in-out forwards;
+            opacity: 1;
+        }
+
+        @keyframes dropAndWiggle {
+            0% { transform: translateY(-100px); }
+            30% { transform: translateY(100px); }
+            40%, 60% { transform: translateY(100px) rotate(5deg); }
+            50% { transform: translateY(100px) rotate(-5deg); }
+            100% { transform: translateY(500px) rotate(5deg); }
+        }
+
+        /* Glowing mushrooms animation */
+        @keyframes glow {
+            0%, 100% { opacity: 0.8; filter: brightness(1); }
+            50% { opacity: 1; filter: brightness(1.5); }
+        }
+        
+        .glowing-element {
+            animation: glow 2s infinite alternate;
+        }
+        
+        .scroll-indicator {
+            animation: pulse-scroll 1.5s infinite;
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 20;
+        }
+
+        @keyframes pulse-scroll {
+            0%, 100% { transform: translate(-50%, 0); opacity: 1; }
+            50% { transform: translate(-50%, 10px); opacity: 0.5; }
+        }
+        
+        /* Content sections */
+        .content-section {
+            position: relative;
+            padding: 100px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .section-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            color: var(--light-text);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: var(--light-text);
+        }
+        
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            color: #cbd5e1;
+        }
+        
+        .emoji-large {
+            font-size: 4rem;
+            margin: 1rem;
+            display: inline-block;
+        }
+        
+        /* Stalactites */
+        .stalactite {
+            position: absolute;
+            top: 0;
+            width: 2px;
+            height: 100px;
+            background: linear-gradient(to bottom, var(--light-text), transparent);
+            opacity: 0.3;
+        }
+        
+        /* New Crystal Cave Elements */
+        .crystal {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.2;
+            animation: crystalGlow 4s infinite alternate;
+            z-index: 8;
+        }
+        
+        @keyframes crystalGlow {
+            0% { opacity: 0.2; filter: brightness(1); }
+            100% { opacity: 0.6; filter: brightness(1.8); }
+        }
+        
+        /* Water Drip Animation */
+        .water-drip {
+            position: absolute;
+            width: 3px;
+            height: 20px;
+            background: linear-gradient(to bottom, transparent, #00bfff, transparent);
+            border-radius: 50%;
+            opacity: 0;
+            animation: drip 3s infinite;
+        }
+        
+        @keyframes drip {
+            0% { opacity: 0; transform: translateY(0); height: 0; }
+            10% { opacity: 1; height: 20px; }
+            20% { opacity: 1; }
+            30% { opacity: 0.5; transform: translateY(100px); height: 5px; }
+            100% { opacity: 0; transform: translateY(200px); }
+        }
+        
+        /* Interactive elements */
+        .interactive-element {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .interactive-element:hover {
+            transform: scale(1.1);
+            filter: brightness(1.5);
+        }
+        
+        /* Torch brightness control */
+        .torch-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .torch-slider {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 5px;
+            border-radius: 5px;
+            background: #444;
+            outline: none;
+        }
+        
+        .torch-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+        
+        /* Page navigation */
+        .page-nav {
+            position: fixed;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 50;
+            pointer-events: none;
+        }
+        
+        .nav-arrow {
+            pointer-events: all;
+            font-size: 2rem;
+            color: var(--accent);
+            background: rgba(0, 0, 0, 0.5);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-arrow:hover {
+            background: rgba(0, 0, 0, 0.8);
+            transform: scale(1.1);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .cave-element.treasure {
+                font-size: 3rem;
+                left: 10%;
+            }
+            
+            .cave-element.runes {
+                font-size: 2rem;
+                right: 5%;
+            }
+            
+            .cave-element.dragon-container {
+                transform: scale(0.6);
+                right: 0;
+            }
+            
+            .page-nav {
+                top: auto;
+                bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom cursor elements -->
+    <div class="custom-cursor"></div>
+    <div class="cursor-follower"></div>
+    
+    <!-- Page Navigation -->
+    <div class="page-nav">
+        <div class="nav-arrow" id="prev-page">
+            <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="nav-arrow" id="next-page">
+            <i class="fas fa-chevron-right"></i>
+        </div>
+    </div>
+    
+    <!-- Torch Control -->
+    <div class="torch-control">
+        <i class="fas fa-fire" style="color: var(--accent);"></i>
+        <input type="range" min="1" max="10" value="5" class="torch-slider" id="torch-brightness">
+    </div>
+    
+    <!-- Hero Section with Torchlight Effect -->
+    <div class="hero-section" id="page-1">
+        <div class="torchlight-overlay" id="torchlight-overlay"></div>
+        
+        <h1>The Lair of the Whispering Dragon</h1>
+        
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <p>Scroll to descend</p>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        
+        <!-- Cave Elements -->
+        <div class="cave-element treasure" id="treasure-1">
+            <i class="fas fa-gem"></i>
+        </div>
+        <div class="cave-element treasure" id="treasure-2" style="top: 65%; left: 70%; font-size: 4rem;">
+            <i class="fas fa-star"></i>
+        </div>
+        
+        <div class="cave-element runes" id="runes-1">
+            <p>Erebor</p>
+            <p>The Lonely Mountain</p>
+        </div>
+        <div class="cave-element runes" id="runes-2" style="top: 60%; right: 10%; font-size: 2.5rem; transform: rotate(5deg);">
+            <p>Speak, friend, and enter</p>
+        </div>
+
+        <div class="cave-element dragon-container">
+            <div class="cave-element dragon">
+                <i class="fas fa-dragon" style="font-size: 10rem;"></i>
+            </div>
+            <span class="cave-element dragon-eyes left-eye" id="left-eye"></span>
+            <span class="cave-element dragon-eyes right-eye" id="right-eye"></span>
+        </div>
+        
+        <!-- Crystals -->
+        <div class="crystal" style="top: 20%; left: 15%; animation-delay: 0s;"><i class="fas fa-gem"></i></div>
+        <div class="crystal" style="top: 40%; left: 80%; animation-delay: 1s;"><i class="fas fa-gem"></i></div>
+        <div class="crystal" style="top: 70%; left: 25%; animation-delay: 2s;"><i class="fas fa-gem"></i></div>
+        <div class="crystal" style="top: 30%; left: 65%; animation-delay: 3s;"><i class="fas fa-gem"></i></div>
+        
+        <!-- Water drips -->
+        <div class="water-drip" style="left: 15%; animation-delay: 0.5s;"></div>
+        <div class="water-drip" style="left: 35%; animation-delay: 1.7s;"></div>
+        <div class="water-drip" style="left: 75%; animation-delay: 2.3s;"></div>
+        
+        <!-- Random stalactites -->
+        <div class="stalactite" style="left: 10%;"></div>
+        <div class="stalactite" style="left: 20%; height: 150px;"></div>
+        <div class="stalactite" style="left: 30%;"></div>
+        <div class="stalactite" style="left: 40%; height: 120px;"></div>
+        <div class="stalactite" style="left: 50%;"></div>
+        <div class="stalactite" style="left: 60%; height: 80px;"></div>
+        <div class="stalactite" style="left: 70%;"></div>
+        <div class="stalactite" style="left: 80%; height: 130px;"></div>
+        <div class="stalactite" style="left: 90%;"></div>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="content-section" id="page-2">
+        <div class="section-inner">
+            <h2 class="fade-in">The Silent Passage</h2>
+            <p class="slide-in-left">
+                As you descend deeper, the air grows heavy with the scent of stone and ancient magic. The light from your torch flickers, casting long shadows that dance and writhe on the uneven walls.
+            </p>
+            <p class="fade-in">
+                This is the way of the old world, a path forgotten by man but remembered by the earth itself.
+            </p>
+            
+            <!-- Interactive elements -->
+            <div class="fade-in" style="margin-top: 2rem;">
+                <div class="interactive-element" style="font-size: 3rem; display: inline-block;" onclick="revealSecret()">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Touch the mysterious symbol</p>
+            </div>
+        </div>
+        
+        <!-- More crystals -->
+        <div class="crystal" style="top: 30%; left: 10%; animation-delay: 0.5s;"><i class="fas fa-gem"></i></div>
+        <div class="crystal" style="top: 60%; right: 15%; animation-delay: 1.5s;"><i class="fas fa-gem"></i></div>
+    </div>
+    
+    <div class="content-section" id="page-3">
+        <div class="section-inner">
+            <div class="fly-animation" id="bat-element">
+                <i class="fas fa-bat" style="font-size: 4rem;"></i>
+            </div>
+            <h2 class="fade-in">The Sentinel of the Dark</h2>
+            <p class="slide-in-right">
+                A flurry of movement above. A single bat, a guardian of these lower chambers, takes flight. It circles you once, a fleeting shadow, before disappearing into the abyss.
+            </p>
+            <p class="fade-in">
+                This cave is not empty. You are not alone.
+            </p>
+            
+            <!-- Bat colony animation -->
+            <div class="fade-in" style="margin-top: 3rem;">
+                <div class="interactive-element" style="font-size: 3rem; display: inline-block;" onclick="activateBats()">
+                    <i class="fas fa-bats"></i>
+                </div>
+                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Summon the colony</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="content-section" id="page-4">
+        <div class="section-inner">
+            <div class="spider-animation" id="spider-element">
+                <i class="fas fa-spider" style="font-size: 4rem;"></i>
+            </div>
+            <h2 class="fade-in">The Creeping Presence</h2>
+            <p class="slide-in-left">
+                A sudden, chilling sight catches your eye. A solitary spider, a monster in miniature, descends on its thread, a silent herald of the deeper shadows.
+            </p>
+            <p class="fade-in">
+                It is a reminder that in this world, even the smallest creatures have their dominion.
+            </p>
+            
+            <!-- Web animation -->
+            <div class="fade-in" style="margin-top: 3rem;">
+                <div class="interactive-element" style="font-size: 3rem; display: inline-block;" onclick="createWeb()">
+                    <i class="fas fa-spider-web"></i>
+                </div>
+                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Reveal the web</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-section" id="page-5">
+        <div class="section-inner">
+            <h2 class="fade-in">The Bioluminescent Grove</h2>
+            <p class="slide-in-right">
+                Deep within the cave, you find a hidden grove where strange mushrooms emit a soft, otherworldly glow, illuminating the darkness with a peaceful, eerie light.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 2rem; margin: 2rem 0;">
+                <i class="fas fa-mushroom glowing-element" style="font-size: 4rem;"></i>
+                <i class="fas fa-mushroom glowing-element" style="font-size: 5rem; animation-delay: 0.5s;"></i>
+                <i class="fas fa-mushroom glowing-element" style="font-size: 4rem; animation-delay: 1s;"></i>
+            </div>
+            <p class="fade-in">
+                This is a place of life, thriving in a world of stone and shadow.
+            </p>
+            
+            <!-- Mushroom interaction -->
+            <div class="fade-in" style="margin-top: 3rem;">
+                <div class="interactive-element" style="font-size: 3rem; display: inline-block;" onclick="growMushrooms()">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Grow more mushrooms</p>
+            </div>
+        </div>
+        
+        <!-- More crystals -->
+        <div class="crystal" style="bottom: 20%; left: 5%; animation-delay: 0.8s;"><i class="fas fa-gem"></i></div>
+        <div class="crystal" style="bottom: 30%; right: 10%; animation-delay: 2s;"><i class="fas fa-gem"></i></div>
+    </div>
+
+    <div class="content-section" id="page-6">
+        <div class="section-inner">
+            <h2 class="fade-in">The Whispering Walls</h2>
+            <p class="slide-in-left">
+                Here, the runes glow with a faint, magical light. They tell a story of a great beast, a guardian who sleeps not for a lack of life, but for a lack of peace.
+            </p>
+            <p class="fade-in">
+                The dragon is not a monster. It is a king in slumber, awaiting a worthy traveler.
+            </p>
+            
+            <!-- Rune interaction -->
+            <div class="fade-in" style="margin-top: 3rem;">
+                <div class="interactive-element" style="font-family: 'Caveat', cursive; font-size: 2.5rem; display: inline-block;" onclick="glowRunes()">
+                    ᚠᚢᚦᚬᚱᚴ
+                </div>
+                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Activate the ancient runes</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="content-section" id="page-7">
+        <div class="section-inner">
+            <h2 class="fade-in">The Crystal Cavern</h2>
+            <p class="slide-in-right">
+                Before you opens a breathtaking chamber filled with enormous glowing crystals that pulse with a soft inner light. Their facets reflect your torchlight in a thousand directions, creating a dazzling display.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 2rem; margin: 2rem 0;">
+                <i class="fas fa-gem glowing-element" style="font-size: 4rem; color: #00bfff;"></i>
+                <i class="fas fa-gem glowing-element" style="font-size: 5rem; color: #ff66cc; animation-delay: 0.5s;"></i>
+                <i class="fas fa-gem glowing-element" style="font-size: 4rem; color: #66ff99; animation-delay: 1s;"></i>
+            </div>
+            <p class="fade-in">
+                The crystals seem to hum with energy, as if storing the memories of the cave itself.
+            </p>
+            
+            <!-- Crystal interaction -->
+            <div class="fade-in" style="margin-top: 3rem;">
+                <div class="interactive-element" style="font-size: 3rem; display: inline-block;" onclick="pulseCrystals()">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Energize the crystals</p>
+            </div>
+        </div>
+        
+        <!-- Many crystals -->
+        <div class="crystal" style="top: 15%; left: 5%; animation-delay: 0s; color: #00bfff;"><i class="fas fa-gem"></i></div>
+        <div class="crystal" style="top: 25%; left: 85%; animation-delay: 0.7s; color: #ff66cc;"><i class="fas fa-gem"></i></div>
+        <div class="crystal" style="top: 65%; left: 10%; animation-delay: 1.3s; color: #66ff99;"><i class="fas fa-gem"></i></div>
+        <div class="crystal" style="top: 45%; left: 75%; animation-delay: 2s; color: #ffcc00;"><i class="fas fa-gem"></i></div>
+    </div>
+    
+    <div class="content-section" id="page-8">
+        <div class="section-inner">
+            <h2 class="fade-in">The Underground River</h2>
+            <p class="slide-in-left">
+                The sound of flowing water grows louder until you discover an underground river cutting through the cave. Its waters glow with a faint blue bioluminescence, illuminating the cavern with an ethereal light.
+            </p>
+            <div style="display: flex; justify-content: center; margin: 2rem 0;">
+                <i class="fas fa-water interactive-element" style="font-size: 4rem; margin: 0 1rem;" onclick="rippleEffect()"></i>
+                <i class="fas fa-fish interactive-element" style="font-size: 4rem; margin: 0 1rem;" onclick="swimFish()"></i>
+            </div>
+            <p class="fade-in">
+                Strange, blind fish dart through the water, their pale bodies reflecting the blue glow of the river.
+            </p>
+            
+            <!-- River interaction -->
+            <div class="fade-in" style="margin-top: 3rem;">
+                <div class="interactive-element" style="font-size: 3rem; display: inline-block;" onclick="createWaterfall()">
+                    <i class="fas fa-water"></i>
+                </div>
+                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Create a waterfall</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const torchlightOverlay = document.getElementById('torchlight-overlay');
+            const customCursor = document.querySelector('.custom-cursor');
+            const cursorFollower = document.querySelector('.cursor-follower');
+            const leftEye = document.getElementById('left-eye');
+            const rightEye = document.getElementById('right-eye');
+            const torchSlider = document.getElementById('torch-brightness');
+            const nextButton = document.getElementById('next-page');
+            const prevButton = document.getElementById('prev-page');
+            
+            let currentPage = 1;
+            const totalPages = 8;
+            let torchBrightness = 5;
+            
+            // Mouse movement for torchlight and cursor
+            document.addEventListener('mousemove', function(e) {
+                // Update cursor position
+                customCursor.style.left = e.clientX + 'px';
+                customCursor.style.top = e.clientY + 'px';
+                
+                cursorFollower.style.left = e.clientX + 'px';
+                cursorFollower.style.top = e.clientY + 'px';
+                
+                // Update torchlight position with brightness
+                const brightness = torchBrightness / 10;
+                const torchOpacity = 0.1 + (brightness * 0.3);
+                torchlightOverlay.style.background = `radial-gradient(circle at ${e.clientX}px ${e.clientY}px, 
+                    rgba(255, 220, 100, ${torchOpacity}) 0%, 
+                    rgba(0, 0, 0, ${0.9 - (brightness * 0.2)}) 100%)`;
+                
+                // Dragon eyes follow cursor
+                const dragonContainer = document.querySelector('.dragon-container');
+                if (dragonContainer) {
+                    const rect = dragonContainer.getBoundingClientRect();
+                    const dragonCenterX = rect.left + rect.width / 2;
+                    const dragonCenterY = rect.top + rect.height / 2;
+                    
+                    const angleX = (e.clientX - dragonCenterX) / 20;
+                    const angleY = (e.clientY - dragonCenterY) / 20;
+                    
+                    leftEye.style.transform = `translate(${angleX}px, ${angleY}px)`;
+                    rightEye.style.transform = `translate(${angleX}px, ${angleY}px)`;
+                }
+            });
+            
+            // Dragon blinking
+            setInterval(() => {
+                if (leftEye && rightEye) {
+                    leftEye.classList.add('blinking-eye');
+                    rightEye.classList.add('blinking-eye');gi
+                    
+                    setTimeout(() => {
+                        leftEye.classList.remove('blinking-eye');
+                        rightEye.classList.remove('blinking-eye');
+                    }, 500);
+                }
+            }, Math.random() * 5000 + 3000);
+            
+            // Scroll animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        // Special behavior for the bat to start its animation
+                        if (entry.target.id === 'bat-element') {
+                            entry.target.classList.add('fly-in');
+                        }
+                    } else {
+                        entry.target.classList.remove('visible');
+                        if (entry.target.id === 'bat-element') {
+                            entry.target.classList.remove('fly-in');
+                        }
+                    }
+                });
+            }, {
+                threshold: 0.2
+            });
+            
+            // Observe elements that need animations on scroll
+            document.querySelectorAll('.fade-in, .slide-in-right, .slide-in-left, .fly-animation, .spider-animation').forEach(element => {
+                observer.observe(element);
+            });
+            
+            // Make cave elements more visible on hover
+            const caveElements = document.querySelectorAll('.cave-element');
+            caveElements.forEach(element => {
+                element.addEventListener('mouseenter', () => {
+                    element.style.opacity = '0.8';
+                });
+                
+                element.addEventListener('mouseleave', () => {
+                    element.style.opacity = '0.1';
+                });
+            });
+            
+            // Torch brightness control
+            torchSlider.addEventListener('input', function() {
+                torchBrightness = this.value;
+            });
+            
+            // Page navigation
+            nextButton.addEventListener('click', function() {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    document.getElementById(`page-${currentPage}`).scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+            
+            prevButton.addEventListener('click', function() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    document.getElementById(`page-${currentPage}`).scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight' && currentPage < totalPages) {
+                    currentPage++;
+                    document.getElementById(`page-${currentPage}`).scrollIntoView({ behavior: 'smooth' });
+                } else if (e.key === 'ArrowLeft' && currentPage > 1) {
+                    currentPage--;
+                    document.getElementById(`page-${currentPage}`).scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+        
+        // Interactive element functions
+        function revealSecret() {
+            const element = document.createElement('div');
+            element.innerHTML = '<p style="color: var(--accent); font-weight: bold; margin-top: 1rem;">The ancient ones are watching...</p>';
+            element.style.textAlign = 'center';
+            element.style.animation = 'fadeIn 1s forwards';
+            document.querySelector('#page-2 .section-inner').appendChild(element);
+            
+            // Create some sparkles
+            for (let i = 0; i < 5; i++) {
+                createSparkle('#page-2');
+            }
+        }
+        
+        function activateBats() {
+            for (let i = 0; i < 3; i++) {
+                const bat = document.createElement('div');
+                bat.className = 'fly-animation fly-in';
+                bat.innerHTML = '<i class="fas fa-bat" style="font-size: 2rem;"></i>';
+                bat.style.left = `${Math.random() * 50}%`;
+                bat.style.animationDelay = `${i * 0.5}s`;
+                document.getElementById('page-3').appendChild(bat);
+            }
+        }
+        
+        function createWeb() {
+            const web = document.createElement('div');
+            web.innerHTML = '<i class="fas fa-spider-web" style="font-size: 4rem; color: #ccc; position: absolute; top: 120px; right: 30%;"></i>';
+            web.style.animation = 'fadeIn 2s forwards';
+            document.getElementById('page-4').appendChild(web);
+        }
+        
+        function growMushrooms() {
+            for (let i = 0; i < 3; i++) {
+                const mushroom = document.createElement('div');
+                mushroom.innerHTML = '<i class="fas fa-mushroom glowing-element" style="font-size: 3rem;"></i>';
+                mushroom.style.position = 'absolute';
+                mushroom.style.bottom = `${20 + (i * 10)}%`;
+                mushroom.style.left = `${10 + (i * 25)}%`;
+                mushroom.style.animation = 'fadeIn 2s forwards, glow 2s infinite alternate';
+                mushroom.style.animationDelay = `${i * 0.3}s`;
+                document.getElementById('page-5').appendChild(mushroom);
+            }
+        }
+        
+        function glowRunes() {
+            const runes = document.querySelectorAll('.cave-element.runes');
+            runes.forEach(rune => {
+                rune.style.textShadow = '0 0 15px var(--accent)';
+                rune.style.color = '#fff';
+                setTimeout(() => {
+                    rune.style.textShadow = 'none';
+                    rune.style.color = '';
+                }, 3000);
+            });
+        }
+        
+        function pulseCrystals() {
+            const crystals = document.querySelectorAll('.crystal');
+            crystals.forEach(crystal => {
+                crystal.style.animation = 'crystalGlow 0.5s infinite alternate';
+                setTimeout(() => {
+                    crystal.style.animation = 'crystalGlow 4s infinite alternate';
+                }, 2000);
+            });
+        }
+        
+        function createSparkle(section) {
+            const sparkle = document.createElement('div');
+            sparkle.innerHTML = '<i class="fas fa-sparkle" style="color: var(--accent);"></i>';
+            sparkle.style.position = 'absolute';
+            sparkle.style.top = `${Math.random() * 80 + 10}%`;
+            sparkle.style.left = `${Math.random() * 80 + 10}%`;
+            sparkle.style.animation = 'fadeIn 1s forwards, glow 1s infinite alternate';
+            document.querySelector(section).appendChild(sparkle);
+            
+            setTimeout(() => {
+                sparkle.remove();
+            }, 3000);
+        }
+        
+        function rippleEffect() {
+            const ripple = document.createElement('div');
+            ripple.style.position = 'absolute';
+            ripple.style.top = '50%';
+            ripple.style.left = '50%';
+            ripple.style.transform = 'translate(-50%, -50%)';
+            ripple.style.width = '100px';
+            ripple.style.height = '100px';
+            ripple.style.border = '2px solid #00bfff';
+            ripple.style.borderRadius = '50%';
+            ripple.style.animation = 'ripple 2s forwards';
+            document.getElementById('page-8').appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 2000);
+        }
+        
+        // Add the ripple animation
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes ripple {
+                0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+                100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
